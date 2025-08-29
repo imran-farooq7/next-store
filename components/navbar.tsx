@@ -9,7 +9,7 @@ import Link from "next/link";
 
 const Navbar = () => {
   return (
-    <nav className="fixed right-0 left-0 top-0 bg-emerald-500 shadow-md py-4">
+    <nav className="sticky bg-emerald-500 shadow-md py-4 z-10">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex justify-between items-center">
           <Link href={"/"} className="capitalize font-bold text-2xl text-white">
