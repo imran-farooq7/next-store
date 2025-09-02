@@ -16,7 +16,7 @@ const ProductsPage = () => {
         {categories.map((category) => (
           <Link
             key={category.slug}
-            href={"/products"}
+            href={`/products/${category.slug}`}
             className="group text-white bg-emerald-500 rounded-xl overflow-hidden shadow-md hover:shadow-xl hover:translate-y-[-5px] border-b-4 border-white"
           >
             <div className="h-48 relative overflow-hidden">
