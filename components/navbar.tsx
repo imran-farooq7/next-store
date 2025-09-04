@@ -1,3 +1,5 @@
+"use client";
+import { useCart } from "@/app/context/cartContext";
 import {
   ChevronDownIcon,
   SearchIcon,
@@ -8,6 +10,7 @@ import {
 import Link from "next/link";
 
 const Navbar = () => {
+  const { itemCount } = useCart();
   return (
     <nav className="sticky bg-emerald-500 shadow-md py-4 z-10">
       <div className="max-w-7xl mx-auto px-4">
@@ -40,9 +43,12 @@ const Navbar = () => {
             </div>
             <Link
               href={"/cart"}
-              className="text-white p-2 hover:text-emerald-600 transition-colors rounded-full hover:bg-white flex items-center"
+              className="text-white relative p-2 hover:text-emerald-600 transition-colors rounded-full hover:bg-white flex items-center"
             >
               <ShoppingCart />
+              <span className="absolute rounded-full text-sm w-5 h-5 flex items-center justify-center -right-2.5 -top-[1px] bg-white text-emerald-500 font-bold">
+                {itemCount}
+              </span>
             </Link>
             <Link
               href={"/cart"}

@@ -1,8 +1,15 @@
+"use client";
+import { useCart } from "@/app/context/cartContext";
 import { Product } from "@/data/products";
 import { ShoppingCartIcon } from "lucide-react";
 import Link from "next/link";
 
 const ProductCard = ({ product }: { product: Product }) => {
+  const { addToCart } = useCart();
+  const handleAddToCart = (product: Product) => {
+    addToCart(product);
+  };
+
   return (
     <div
       key={product.id}
@@ -25,7 +32,10 @@ const ProductCard = ({ product }: { product: Product }) => {
             >
               View details
             </Link>
-            <button className="bg-emerald-500 w-10 cursor-pointer rounded-full h-10 flex justify-center items-center">
+            <button
+              onClick={() => handleAddToCart(product)}
+              className="bg-emerald-500 w-10 cursor-pointer rounded-full h-10 flex justify-center items-center"
+            >
               <ShoppingCartIcon className="text-white" />
             </button>
           </div>
