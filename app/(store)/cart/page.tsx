@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useCart } from "@/app/context/cartContext";
 import { MinusIcon, PlusIcon, TrashIcon } from "lucide-react";
 import Link from "next/link";
+import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 interface CartItem {
   id: number;
@@ -16,7 +18,23 @@ interface CartItem {
 }
 
 export default function CartPage() {
-  const { items: cartItems, updateQuantity, removeFromCart, total } = useCart();
+  const {
+    items: cartItems,
+    updateQuantity,
+    removeFromCart,
+    total,
+    clearCart,
+  } = useCart();
+  const router = useRouter();
+  const handleSuccess = (details: any) => {
+    clearCart();
+    router.push("/");
+    toast.success("Transaction completed by " + details.payer.name.given_name);
+  };
+  const handleError = (err: any) => {
+    toast.error("An error occurred during the transaction");
+    console.error(err);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -35,9 +53,12 @@ export default function CartPage() {
               <p className="text-gray-600 mb-6">
                 Start shopping to add items to your cart
               </p>
-              <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+              <Link
+                href={"/products"}
+                className="bg-emerald-500 text-white px-6 py-2 rounded-lg hover:bg-emerald-700 transition-colors"
+              >
                 Continue Shopping
-              </button>
+              </Link>
             </div>
           ) : (
             <div className="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
@@ -126,10 +147,28 @@ export default function CartPage() {
                   </div>
 
                   <div className="mt-6 space-y-3">
-                    <button className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors font-medium">
-                      Proceed to Checkout
-                    </button>
-
+                    <PayPalButtons
+                      key={total}
+                      createOrder={(data, actions) => {
+                        return actions.order.create({
+                          intent: "CAPTURE",
+                          purchase_units: [
+                            {
+                              amount: {
+                                value: total.toFixed(2),
+                                currency_code: "USD",
+                              },
+                              custom_id: new Date().toLocaleString(),
+                            },
+                          ],
+                        });
+                      }}
+                      onApprove={async (data, actions) => {
+                        const details = await actions?.order?.capture();
+                        handleSuccess(details);
+                      }}
+                      onError={handleError}
+                    />
                     <Link
                       href={"/products"}
                       className="w-full inline-block bg-emerald-500   py-3 px-4 rounded-lg text-white text-center hover:bg-emerald-700 transition-colors font-medium"
